@@ -2,66 +2,358 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   CODEX IA — "Obsidian Atlas" Design System
+   ============================================ */
+
+:root {
+  --bg-primary: #06060b;
+  --bg-secondary: #0c0c14;
+  --bg-tertiary: #12121e;
+  --gold: #d4a853;
+  --gold-dim: #a07d3a;
+  --gold-glow: rgba(212, 168, 83, 0.15);
+  --cyan: #5ce0d8;
+  --cyan-dim: #3aa8a2;
+  --rose: #e8758a;
+  --text-primary: #e8e4dc;
+  --text-secondary: #9b978f;
+  --text-muted: #5a574f;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(255, 255, 255, 0.12);
+  --glass-bg: rgba(255, 255, 255, 0.02);
+  --glass-bg-hover: rgba(255, 255, 255, 0.05);
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Outfit", system-ui, sans-serif;
+  --font-mono: "Fira Code", "Courier New", monospace;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e);
-  color: #e2e8f0;
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
 }
+
+/* Noise grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* Atmospheric gradient mesh */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 20%, rgba(212, 168, 83, 0.04), transparent),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(92, 224, 216, 0.03), transparent),
+    radial-gradient(ellipse 70% 40% at 50% 50%, rgba(232, 117, 138, 0.02), transparent);
+}
+
+/* All content above overlays */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.2);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.4);
+}
+
+/* ============================================
+   SELECTION
+   ============================================ */
+
+::selection {
+  background: rgba(212, 168, 83, 0.3);
+  color: #fff;
+}
+
+/* ============================================
+   GLASS CARDS
+   ============================================ */
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400;
-  }
-  .text-gradient-blue {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500;
-  }
   .glass {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
   }
-  .glass-hover {
-    @apply hover:bg-white/10 hover:border-white/20 transition-all duration-300;
-  }
+
   .glass-card {
-    @apply bg-white/[0.03] backdrop-blur-md border border-white/[0.06] rounded-xl;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .glass-card:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+
+  .text-gold {
+    color: var(--gold);
+  }
+
+  .text-cyan-accent {
+    color: var(--cyan);
+  }
+
+  .text-rose-accent {
+    color: var(--rose);
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 40px rgba(212, 168, 83, 0.08), 0 0 80px rgba(212, 168, 83, 0.04);
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 40px rgba(92, 224, 216, 0.08), 0 0 80px rgba(92, 224, 216, 0.04);
+  }
+
+  .border-gold {
+    border-color: rgba(212, 168, 83, 0.2);
   }
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+/* ============================================
+   ANIMATIONS
+   ============================================ */
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-.animate-float { animation: float 6s ease-in-out infinite; }
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 3s infinite;
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 
-/* Tab active indicator */
-.tab-active {
-  @apply text-amber-400 border-b-2 border-amber-400;
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
 }
 
-/* Prompt copy feedback */
-.copied-toast {
-  animation: fadeInOut 1.5s ease-in-out forwards;
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
 }
-@keyframes fadeInOut {
-  0% { opacity: 0; transform: translateY(8px); }
-  20% { opacity: 1; transform: translateY(0); }
-  80% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-8px); }
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes expandContent {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 2000px;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease both;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-expand {
+  animation: expandContent 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* Stagger delays */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+.delay-700 { animation-delay: 0.7s; }
+
+/* ============================================
+   PROMPT TERMINAL AESTHETIC
+   ============================================ */
+
+.prompt-terminal {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(212, 168, 83, 0.1);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  font-family: var(--font-mono);
+  position: relative;
+}
+
+.prompt-terminal::before {
+  content: "PROMPT";
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--gold-dim);
+  background: var(--bg-primary);
+  padding: 0 8px;
+  transform: translateY(-50%);
+}
+
+/* ============================================
+   CUSTOM COMPONENTS
+   ============================================ */
+
+/* Hero decorative line */
+.hero-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* Section divider */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+  margin: 0 auto;
+  max-width: 200px;
+}
+
+/* Tag pill */
+.tag-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(212, 168, 83, 0.08);
+  color: var(--gold-dim);
+  border: 1px solid rgba(212, 168, 83, 0.1);
+}
+
+/* Nivel badges */
+.badge-basico {
+  background: rgba(92, 224, 216, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(92, 224, 216, 0.2);
+}
+
+.badge-intermedio {
+  background: rgba(212, 168, 83, 0.1);
+  color: var(--gold);
+  border: 1px solid rgba(212, 168, 83, 0.2);
+}
+
+.badge-avanzado {
+  background: rgba(232, 117, 138, 0.1);
+  color: var(--rose);
+  border: 1px solid rgba(232, 117, 138, 0.2);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .prompt-terminal::before {
+    font-size: 8px;
+    right: 8px;
+  }
 }

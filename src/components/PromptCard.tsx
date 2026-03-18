@@ -1,152 +1,154 @@
 "use client";
 
-import { useState } from "react";
-import { Copy, Check, ChevronDown, ChevronUp, Lightbulb } from "lucide-react";
+import { useState, useRef } from "react";
+import { Copy, Check, ChevronDown, Lightbulb } from "lucide-react";
 import type { PromptExample } from "@/data/content";
 
-const nivelColors = {
-  basico: "bg-green-500/20 text-green-300 border-green-500/30",
-  intermedio: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
-  avanzado: "bg-red-500/20 text-red-300 border-red-500/30",
+const nivelConfig = {
+  basico: { label: "Básico", class: "badge-basico" },
+  intermedio: { label: "Intermedio", class: "badge-intermedio" },
+  avanzado: { label: "Avanzado", class: "badge-avanzado" },
 };
 
-const nivelLabels = {
-  basico: "Basico",
-  intermedio: "Intermedio",
-  avanzado: "Avanzado",
-};
-
-const iaColors: Record<string, string> = {
-  claude: "bg-orange-500/20 text-orange-300 border-orange-500/30",
-  cualquiera: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-  chatgpt: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-  copilot: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+const iaLabels: Record<string, string> = {
+  claude: "Claude",
+  chatgpt: "ChatGPT",
+  copilot: "Copilot",
+  cualquiera: "Cualquier IA",
 };
 
 export default function PromptCard({ prompt }: { prompt: PromptExample }) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
-  const handleCopy = async () => {
+  const handleCopy = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     try {
       await navigator.clipboard.writeText(prompt.prompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback
       const textarea = document.createElement("textarea");
       textarea.value = prompt.prompt;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="glass-card overflow-hidden group hover:border-white/15 transition-all duration-300">
-      {/* Header */}
+    <div
+      className={`group relative overflow-hidden rounded-xl border transition-all duration-500 ${
+        expanded
+          ? "bg-white/[0.03] border-[#d4a853]/20 shadow-[0_0_40px_rgba(212,168,83,0.05)]"
+          : "bg-white/[0.015] border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.025]"
+      }`}
+    >
+      {/* Collapsed header */}
       <div
-        className="p-5 cursor-pointer flex items-start justify-between gap-4"
+        className="p-5 md:p-6 cursor-pointer flex items-start justify-between gap-4"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
+          {/* Badges row */}
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${nivelColors[prompt.nivel]}`}
+              className={`text-[10px] font-medium px-2 py-0.5 rounded-md uppercase tracking-widest ${nivelConfig[prompt.nivel].class}`}
             >
-              {nivelLabels[prompt.nivel]}
+              {nivelConfig[prompt.nivel].label}
             </span>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${iaColors[prompt.ia] || iaColors.cualquiera}`}
-            >
-              {prompt.ia === "claude"
-                ? "Claude"
-                : prompt.ia === "chatgpt"
-                  ? "ChatGPT"
-                  : prompt.ia === "copilot"
-                    ? "Copilot"
-                    : "Cualquier IA"}
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.04] text-[#9b978f] border border-white/[0.06]">
+              {iaLabels[prompt.ia] || "Cualquier IA"}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-white/90 mb-1">
+
+          {/* Title */}
+          <h3 className="font-display text-xl md:text-[22px] font-semibold text-[#e8e4dc] mb-1.5 leading-tight">
             {prompt.titulo}
           </h3>
-          <p className="text-sm text-white/50">{prompt.descripcion}</p>
+          <p className="text-sm text-[#5a574f] leading-relaxed">
+            {prompt.descripcion}
+          </p>
         </div>
+
+        {/* Actions */}
         <div className="flex items-center gap-2 shrink-0 mt-1">
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCopy();
-            }}
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/15 transition-colors"
+            onClick={(e) => handleCopy(e)}
+            className={`p-2.5 rounded-lg transition-all duration-300 ${
+              copied
+                ? "bg-emerald-500/10 border border-emerald-500/30"
+                : "bg-white/[0.03] border border-white/[0.06] hover:bg-[#d4a853]/10 hover:border-[#d4a853]/20"
+            }`}
             title="Copiar prompt"
           >
             {copied ? (
-              <Check className="w-4 h-4 text-green-400" />
+              <Check className="w-4 h-4 text-emerald-400" />
             ) : (
-              <Copy className="w-4 h-4 text-white/60" />
+              <Copy className="w-4 h-4 text-[#5a574f] group-hover:text-[#d4a853] transition-colors" />
             )}
           </button>
-          {expanded ? (
-            <ChevronUp className="w-5 h-5 text-white/40" />
-          ) : (
-            <ChevronDown className="w-5 h-5 text-white/40" />
-          )}
+          <ChevronDown
+            className={`w-5 h-5 text-[#5a574f] transition-transform duration-500 ${
+              expanded ? "rotate-180" : ""
+            }`}
+          />
         </div>
       </div>
 
       {/* Expanded content */}
       {expanded && (
-        <div className="border-t border-white/5">
-          {/* Prompt text */}
-          <div className="p-5 bg-black/20">
+        <div ref={contentRef} className="animate-expand">
+          {/* Prompt terminal */}
+          <div className="mx-5 md:mx-6 mb-5 prompt-terminal p-5">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-white/40 uppercase tracking-wider">
-                Prompt
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#d4a853]/50" />
+                <span className="w-2 h-2 rounded-full bg-[#5ce0d8]/50" />
+                <span className="w-2 h-2 rounded-full bg-[#e8758a]/50" />
+              </div>
               <button
-                onClick={handleCopy}
-                className="flex items-center gap-1.5 text-xs text-amber-400/80 hover:text-amber-300 transition-colors"
+                onClick={(e) => handleCopy(e)}
+                className="flex items-center gap-1.5 text-xs font-mono text-[#d4a853]/70 hover:text-[#d4a853] transition-colors"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5" /> Copiado
+                    <Check className="w-3.5 h-3.5" /> copiado
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" /> Copiar prompt
+                    <Copy className="w-3.5 h-3.5" /> copiar
                   </>
                 )}
               </button>
             </div>
-            <pre className="text-sm text-white/80 whitespace-pre-wrap font-[family-name:var(--font-geist-mono)] leading-relaxed">
+            <pre className="text-[13px] md:text-sm text-[#c8c4bc] whitespace-pre-wrap font-mono leading-[1.7] selection:bg-[#d4a853]/20">
               {prompt.prompt}
             </pre>
           </div>
 
           {/* Why section */}
-          <div className="p-5 flex items-start gap-3">
-            <Lightbulb className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="mx-5 md:mx-6 mb-5 flex items-start gap-3 p-4 rounded-lg bg-[#d4a853]/[0.04] border border-[#d4a853]/10">
+            <Lightbulb className="w-5 h-5 text-[#d4a853] shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs font-medium text-amber-400/80 uppercase tracking-wider">
-                Por que funciona
+              <span className="text-[10px] font-mono font-semibold text-[#d4a853]/70 uppercase tracking-widest">
+                Por qué funciona
               </span>
-              <p className="text-sm text-white/60 mt-1">{prompt.porque}</p>
+              <p className="text-sm text-[#9b978f] mt-1.5 leading-relaxed">
+                {prompt.porque}
+              </p>
             </div>
           </div>
 
           {/* Tags */}
-          <div className="px-5 pb-4 flex flex-wrap gap-1.5">
+          <div className="px-5 md:px-6 pb-5 flex flex-wrap gap-1.5">
             {prompt.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-2 py-0.5 rounded bg-white/5 text-white/40"
-              >
-                #{tag}
+              <span key={tag} className="tag-pill">
+                {tag}
               </span>
             ))}
           </div>
